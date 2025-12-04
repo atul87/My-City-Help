@@ -1,0 +1,39 @@
+/* Login Button Styling */
+#login-btn {
+    background-color: white !important;
+    color: #1FB8CD !important;
+    padding: 0.75rem 1.5rem !important;
+    border: 2px solid white !important;
+    margin-top: 4rem !important;
+}
+
+#login-btn:hover {
+    background-color: rgba(255, 255, 255, 0.9) !important;
+    transform: translateY(-2px);
+}
+
+/* Navbar bottom margin */
+.main-nav {
+    margin-bottom: 2rem !important;
+}
+
+/* Fix stat cards hover */
+.stat-card {
+    transform: none !important;
+}
+
+.stat-card:hover {
+    transform: none !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Stats banner spacing */
+.stats-banner {
+    padding: 2rem 0 !important;
+    margin-bottom: 1rem !important;
+}
+
+/* Hide duplicate chatbot */
+#ai-chat-fab {
+    display: none !important;
+}

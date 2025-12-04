@@ -1,0 +1,37 @@
+/* Hide unwanted navigation content button */
+
+/* Hide any auto-generated navigation buttons */
+button[aria-label*="navigation"],
+button[aria-label*="Navigation"],
+.navigation-content,
+.nav-content-btn,
+[class*="navigation-content"],
+[id*="navigation-content"] {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+/* Hide skip navigation links that might be visible */
+.skip-nav,
+.skip-navigation,
+a[href="#main-content"]:not(:focus) {
+    position: absolute;
+    left: -9999px;
+    top: -9999px;
+}
+
+/* Ensure main nav is clean */
+.main-nav {
+    position: relative;
+}
+
+/* Remove any floating elements in nav */
+.main-nav::before,
+.main-nav::after {
+    display: none !important;
+}
+
+/* Hide browser-generated navigation helpers */
+nav button:not(.nav-tab):not(.control-btn):not(.btn) {
+    display: none !important;
+}
