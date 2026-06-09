@@ -2,6 +2,17 @@
 
 A comprehensive, full-stack Progressive Web Application (PWA) for civic issue reporting and management, specifically configured for Kanpur, Uttar Pradesh.
 
+## Local Offline Quick Start
+
+This project runs as one local Flask-served PWA with an on-device SQLite database.
+
+```powershell
+.\setup.ps1
+.\start.ps1
+```
+
+Open <http://localhost:5000>. After the first online load, the installed PWA shell works offline and queues reports for automatic sync when the local server is available again.
+
 ![Project Status](https://img.shields.io/badge/Status-Production%20Ready-success)
 ![Frontend](https://img.shields.io/badge/Frontend-Vanilla%20JS-yellow)
 ![Backend](https://img.shields.io/badge/Backend-Flask-blue)

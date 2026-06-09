@@ -1,5 +1,5 @@
 from app import db
-from datetime import datetime
+from datetime import datetime, timezone
 
 class Report(db.Model):
     __tablename__ = 'reports'
@@ -31,8 +31,8 @@ class Report(db.Model):
     upvotes = db.Column(db.Integer, default=0)
     
     # Timestamps
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
     resolved_at = db.Column(db.DateTime, nullable=True)
     
     # Relationships
@@ -67,7 +67,7 @@ class Report(db.Model):
             'location': {
                 'lat': self.latitude,
                 'lng': self.longitude
-            } if self.latitude and self.longitude else None
+            } if self.latitude is not None and self.longitude is not None else None
         }
         
         if include_history:
@@ -87,7 +87,7 @@ class ReportHistory(db.Model):
     status = db.Column(db.String(50), nullable=False)
     notes = db.Column(db.Text, nullable=True)
     changed_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
-    changed_at = db.Column(db.DateTime, default=datetime.utcnow)
+    changed_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     
     # Relationships
     report = db.relationship('Report', back_populates='history')

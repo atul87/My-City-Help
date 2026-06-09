@@ -1,7 +1,8 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 from app import db
-from app.models import User, Report
+from app.models import User, Report, AuditLog
+from app.utils.audit_service import log_audit
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -9,7 +10,7 @@ admin_bp = Blueprint('admin', __name__)
 def admin_login():
     """Admin login"""
     try:
-        data = request.get_json()
+        data = request.get_json(silent=True) or {}
         
         username = data.get('username')
         password = data.get('password')
@@ -26,7 +27,10 @@ def admin_login():
             return jsonify({'error': 'Invalid credentials'}), 401
         
         # Generate token
-        token = create_access_token(identity=user.id)
+        token = create_access_token(identity=str(user.id))
+
+        log_audit('admin_login', user_id=user.id, details={'username': username})
+        db.session.commit()
         
         return jsonify({
             'token': token,
@@ -42,8 +46,8 @@ def admin_login():
 def get_admin_reports():
     """Get all reports for admin dashboard"""
     try:
-        user_id = get_jwt_identity()
-        user = User.query.get(user_id)
+        user_id = int(get_jwt_identity())
+        user = db.session.get(User, user_id)
         
         if not user or user.role != 'admin':
             return jsonify({'error': 'Unauthorized'}), 403
@@ -70,5 +74,56 @@ def get_admin_reports():
             'reports': [r.to_dict(include_history=True) for r in reports]
         }), 200
         
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@admin_bp.route('/stats', methods=['GET'])
+@jwt_required()
+def get_admin_stats():
+    """Get admin dashboard statistics"""
+    try:
+        user_id = int(get_jwt_identity())
+        user = db.session.get(User, user_id)
+        
+        if not user or user.role != 'admin':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        total = Report.query.count()
+        submitted = Report.query.filter_by(status='Submitted').count()
+        in_progress = Report.query.filter_by(status='In-Progress').count()
+        resolved = Report.query.filter_by(status='Resolved').count()
+        rejected = Report.query.filter_by(status='Rejected').count()
+        
+        return jsonify({
+            'total_reports': total,
+            'by_status': {
+                'Submitted': submitted,
+                'In-Progress': in_progress,
+                'Resolved': resolved,
+                'Rejected': rejected
+            }
+        }), 200
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@admin_bp.route('/audit-logs', methods=['GET'])
+@jwt_required()
+def get_audit_logs():
+    """Get recent audit log entries (admin only)."""
+    try:
+        user_id = int(get_jwt_identity())
+        user = db.session.get(User, user_id)
+
+        if not user or user.role != 'admin':
+            return jsonify({'error': 'Unauthorized'}), 403
+
+        limit = min(request.args.get('limit', 50, type=int), 200)
+        logs = AuditLog.query.order_by(AuditLog.created_at.desc()).limit(limit).all()
+
+        return jsonify({'logs': [entry.to_dict() for entry in logs]}), 200
+
     except Exception as e:
         return jsonify({'error': str(e)}), 500

@@ -1,6 +1,4 @@
-// Clear old cached data and reinitialize with KNP prefix
-(function() {
-    // Clear old data
-    localStorage.removeItem('civic_portal_db');
-    console.log('✅ Cache cleared - Reports will now use KNP prefix');
+// Preserve citizen data between visits and track the current cache schema.
+(function () {
+    localStorage.setItem('civic_portal_cache_version', '2.1.0');
 })();

@@ -9,12 +9,12 @@ const CONFIG = {
     REPORT_PREFIX: 'KNP',  // Report ID prefix
 
     // API Configuration
-    API_BASE_URL: 'http://localhost:5000/api',
-    WS_URL: 'ws://localhost:5000/ws',
+    API_BASE_URL: '/api',
+    WS_URL: '',
 
     // Gemini AI Configuration
-    GEMINI_API_KEY: 'AIzaSyBOMAPkmWfnpZYj6rQim0YX3rc4G7h78cI',
-    GEMINI_MODEL: 'gemini-1.5-pro-latest',
+    GEMINI_API_KEY: '',
+    GEMINI_MODEL: '',
 
     // Feature Flags
     FEATURES: {
@@ -39,30 +39,14 @@ const CONFIG = {
         WHATSAPP_BOT: false   // Requires backend
     },
 
-    // Language Support (22+ Indian Languages)
+    // Language Support (6 practical languages; others expandable later)
     SUPPORTED_LANGUAGES: [
-        { code: 'en', name: 'English', nativeName: 'English', rtl: false },
-        { code: 'hi', name: 'Hindi', nativeName: 'हिंदी', rtl: false },
-        { code: 'bn', name: 'Bengali', nativeName: 'বাংলা', rtl: false },
-        { code: 'te', name: 'Telugu', nativeName: 'తెలుగు', rtl: false },
-        { code: 'mr', name: 'Marathi', nativeName: 'मराठी', rtl: false },
-        { code: 'ta', name: 'Tamil', nativeName: 'தமிழ்', rtl: false },
-        { code: 'ur', name: 'Urdu', nativeName: 'اردو', rtl: true },
-        { code: 'gu', name: 'Gujarati', nativeName: 'ગુજરાતી', rtl: false },
-        { code: 'kn', name: 'Kannada', nativeName: 'ಕನ್ನಡ', rtl: false },
-        { code: 'ml', name: 'Malayalam', nativeName: 'മലയാളം', rtl: false },
-        { code: 'or', name: 'Odia', nativeName: 'ଓଡ଼ିଆ', rtl: false },
-        { code: 'pa', name: 'Punjabi', nativeName: 'ਪੰਜਾਬੀ', rtl: false },
-        { code: 'as', name: 'Assamese', nativeName: 'অসমীয়া', rtl: false },
-        { code: 'mai', name: 'Maithili', nativeName: 'मैथिली', rtl: false },
-        { code: 'sat', name: 'Santali', nativeName: 'ᱥᱟᱱᱛᱟᱲᱤ', rtl: false },
-        { code: 'ks', name: 'Kashmiri', nativeName: 'कॉशुर', rtl: false },
-        { code: 'ne', name: 'Nepali', nativeName: 'नेपाली', rtl: false },
-        { code: 'sd', name: 'Sindhi', nativeName: 'سنڌي', rtl: true },
-        { code: 'kok', name: 'Konkani', nativeName: 'कोंकणी', rtl: false },
-        { code: 'doi', name: 'Dogri', nativeName: 'डोगरी', rtl: false },
-        { code: 'mni', name: 'Manipuri', nativeName: 'মৈতৈলোন্', rtl: false },
-        { code: 'bo', name: 'Bodo', nativeName: 'बर', rtl: false }
+        { code: 'en', name: 'English', nativeName: 'English', flag: '🇺🇸', rtl: false },
+        { code: 'hi', name: 'Hindi', nativeName: 'हिंदी', flag: '🇮🇳', rtl: false },
+        { code: 'bn', name: 'Bengali', nativeName: 'বাংলা', flag: '🇧🇩', rtl: false },
+        { code: 'mr', name: 'Marathi', nativeName: 'मराठी', flag: '🇮🇳', rtl: false },
+        { code: 'ta', name: 'Tamil', nativeName: 'தமிழ்', flag: '🇮🇳', rtl: false },
+        { code: 'te', name: 'Telugu', nativeName: 'తెలుగు', flag: '🇮🇳', rtl: false }
     ],
     DEFAULT_LANGUAGE: 'en',
 
@@ -202,7 +186,7 @@ const CATEGORIES = [
     }
 ];
 
-// Sample Rewards
+// Sample Rewards (order synced with database seed)
 const REWARDS = [
     {
         id: 1,
@@ -214,14 +198,6 @@ const REWARDS = [
     },
     {
         id: 2,
-        title: { en: 'Civic Hero T-Shirt', hi: 'सिविक हीरो टी-शर्ट' },
-        description: { en: 'Premium branded t-shirt', hi: 'प्रीमियम ब्रांडेड टी-शर्ट' },
-        points: 300,
-        icon: '👕',
-        type: 'merchandise'
-    },
-    {
-        id: 3,
         title: { en: 'Tree Plantation', hi: 'वृक्षारोपण' },
         description: { en: 'A tree planted in your name', hi: 'आपके नाम पर एक पेड़' },
         points: 200,
@@ -229,9 +205,17 @@ const REWARDS = [
         type: 'environmental'
     },
     {
+        id: 3,
+        title: { en: 'Civic Hero T-Shirt', hi: 'सिविक हीरो टी-शर्ट' },
+        description: { en: 'Civic program merchandise', hi: 'नागरिक कार्यक्रम merchandise' },
+        points: 300,
+        icon: '👕',
+        type: 'merchandise'
+    },
+    {
         id: 4,
         title: { en: 'Property Tax Discount', hi: 'संपत्ति कर छूट' },
-        description: { en: '5% discount voucher', hi: '5% छूट वाउचर' },
+        description: { en: 'Discount voucher subject to approval', hi: 'अनुमोदन के अधीन छूट वाउचर' },
         points: 500,
         icon: '💰',
         type: 'voucher'
@@ -249,27 +233,34 @@ const BADGES = [
     },
     {
         id: 2,
+        name: { en: 'Active Reporter', hi: 'सक्रिय रिपोर्टर' },
+        description: { en: 'Submitted 5 reports', hi: '5 रिपोर्ट जमा की' },
+        icon: '⭐',
+        points: 50
+    },
+    {
+        id: 3,
         name: { en: 'Voice Pioneer', hi: 'वॉइस अग्रदूत' },
         description: { en: 'Used voice input', hi: 'वॉइस इनपुट का उपयोग किया' },
         icon: '🎤',
         points: 50
     },
     {
-        id: 3,
+        id: 4,
         name: { en: 'AI Collaborator', hi: 'एआई सहयोगी' },
         description: { en: 'Used AI assistance', hi: 'एआई सहायता का उपयोग किया' },
         icon: '🤖',
         points: 100
     },
     {
-        id: 4,
+        id: 5,
         name: { en: 'Problem Solver', hi: 'समस्या समाधानकर्ता' },
         description: { en: '10 reports resolved', hi: '10 रिपोर्ट हल की' },
         icon: '✅',
         points: 200
     },
     {
-        id: 5,
+        id: 6,
         name: { en: 'Community Champion', hi: 'समुदाय चैंपियन' },
         description: { en: '50 reports resolved', hi: '50 रिपोर्ट हल की' },
         icon: '🏆',
@@ -281,6 +272,8 @@ const BADGES = [
 const TRANSLATIONS = {
     en: {
         language: 'English',
+        subtitle: 'Your Community, Your Voice',
+        portal_title: 'Civic Issues Portal',
         home: 'Home',
         report_issue: 'Report Issue',
         track: 'Track',
@@ -299,6 +292,27 @@ const TRANSLATIONS = {
         error: 'Error',
         loading: 'Loading...',
         welcome: 'Welcome to Kanpur Civic Portal',
+        recent_reports: 'Recent Reports',
+        report_title: 'Report a Civic Issue',
+        report_subtitle: 'Use our AI-powered form with voice input support',
+        step_category: 'Category',
+        step_details: 'Details',
+        step_location: 'Location',
+        step_evidence: 'Evidence',
+        select_category: 'Select Issue Category',
+        track_title: 'Track Your Report',
+        track_placeholder: 'Enter Tracking ID (e.g., KNP-2026-001)',
+        track_btn: 'Track Report',
+        admin_title: 'Admin Dashboard',
+        admin_subtitle: 'Manage civic reports and analytics',
+        total_reports: 'Total Reports',
+        pending: 'Pending',
+        in_progress: 'In Progress',
+        resolved: 'Resolved',
+        export_data: 'Export Data',
+        category_detected: 'Category auto-detected',
+        priority_suggested: 'AI suggested priority',
+        duplicate_found: 'Possible duplicate nearby',
         report_submitted: 'Report submitted successfully!',
         login_success: 'Login successful!',
         logout_success: 'Logged out successfully'
@@ -322,9 +336,61 @@ const TRANSLATIONS = {
         success: 'सफल!',
         error: 'त्रुटि',
         loading: 'लोड हो रहा है...',
-        welcome: 'झारखंड नागरिक पोर्टल में आपका स्वागत है',
+        welcome: 'कानपुर नागरिक पोर्टल में आपका स्वागत है',
+        subtitle: 'आपका समुदाय, आपकी आवाज़',
+        portal_title: 'नागरिक समस्याएं पोर्टल',
+        recent_reports: 'हाल की रिपोर्ट',
+        report_title: 'नागरिक समस्या रिपोर्ट करें',
+        report_subtitle: 'वॉइस इनपुट के साथ AI फॉर्म का उपयोग करें',
+        step_category: 'श्रेणी', step_details: 'विवरण', step_location: 'स्थान', step_evidence: 'साक्ष्य',
+        select_category: 'समस्या श्रेणी चुनें',
+        track_title: 'अपनी रिपोर्ट ट्रैक करें',
+        track_placeholder: 'ट्रैकिंग ID दर्ज करें',
+        track_btn: 'रिपोर्ट ट्रैक करें',
+        admin_title: 'एडमिन डैशबोर्ड',
+        admin_subtitle: 'रिपोर्ट और एनालिटिक्स प्रबंधित करें',
+        total_reports: 'कुल रिपोर्ट', pending: 'लंबित', in_progress: 'प्रगति में', resolved: 'हल',
+        export_data: 'डेटा निर्यात',
+        category_detected: 'श्रेणी स्वतः पहचानी गई',
+        priority_suggested: 'AI ने प्राथमिकता सुझाई',
+        duplicate_found: 'पास में संभावित डुप्लिकेट',
         report_submitted: 'रिपोर्ट सफलतापूर्वक जमा की गई!',
         login_success: 'लॉगिन सफल!',
         logout_success: 'लॉगआउट सफल'
+    },
+    bn: {
+        language: 'বাংলা',
+        home: 'হোম', report_issue: 'সমস্যা রিপোর্ট', track: 'ট্র্যাক', map: 'মানচিত্র',
+        dashboard: 'ড্যাশবোর্ড', rewards: 'পুরস্কার', admin: 'অ্যাডমিন', login: 'লগইন', logout: 'লগআউট',
+        submit: 'জমা দিন', next: 'পরবর্তী', previous: 'পূর্ববর্তী', cancel: 'বাতিল', save: 'সংরক্ষণ',
+        welcome: 'কানপুর সিভিক পোর্টালে স্বাগতম'
+    },
+    mr: {
+        language: 'मराठी',
+        home: 'मुख्यपृष्ठ', report_issue: 'समस्या नोंदवा', track: 'ट्रॅक', map: 'नकाशा',
+        dashboard: 'डॅशबोर्ड', rewards: 'बक्षीस', admin: 'प्रशासक', login: 'लॉगिन', logout: 'लॉगआउट',
+        submit: 'सबमिट', next: 'पुढे', previous: 'मागे', cancel: 'रद्द', save: 'जतन',
+        welcome: 'कानपूर नागरिक पोर्टलमध्ये स्वागत आहे'
+    },
+    ta: {
+        language: 'தமிழ்',
+        home: 'முகப்பு', report_issue: 'பிரச்சனை புகார்', track: 'கண்காணி', map: 'வரைபடம்',
+        dashboard: 'டாஷ்போர்டு', rewards: 'வெகுமதி', admin: 'நிர்வாகி', login: 'உள்நுழை', logout: 'வெளியேறு',
+        submit: 'சமர்ப்பி', next: 'அடுத்து', previous: 'முந்தைய', cancel: 'ரத்து', save: 'சேமி',
+        welcome: 'கான்பூர் சிவிக் போர்ட்டலுக்கு வரவேற்கிறோம்'
+    },
+    te: {
+        language: 'తెలుగు',
+        home: 'హోమ్', report_issue: 'సమస్య నివేదిక', track: 'ట్రాక్', map: 'మ్యాప్',
+        dashboard: 'డాష్‌బోర్డ్', rewards: 'బహుమతులు', admin: 'అడ్మిన్', login: 'లాగిన్', logout: 'లాగ్అవుట్',
+        submit: 'సమర్పించు', next: 'తదుపరి', previous: 'మునుపటి', cancel: 'రద్దు', save: 'సేవ్',
+        welcome: 'కాన్పూర్ సివిక్ పోర్టల్‌కు స్వాగతం'
     }
 };
+
+function translateText(lang, key) {
+    const dict = TRANSLATIONS[lang] || TRANSLATIONS.en;
+    return dict[key] || TRANSLATIONS.en[key] || key;
+}
+
+CONFIG.CATEGORIES = CATEGORIES;

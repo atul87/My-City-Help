@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https:; connect-src 'self' https://generativelanguage.googleapis.com;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://tile.openstreetmap.org https://*.tile.openstreetmap.org;">
     <meta name="description"
         content="MyCity Help - Civic Issues Portal - AI-Powered, Voice-Enabled, Multi-Language Support">
     <meta name="keywords"
@@ -49,11 +49,14 @@
     <link rel="stylesheet" href="css/responsive-fixes.css">
     <link rel="stylesheet" href="css/hide-nav-button.css">
     <link rel="stylesheet" href="css/login-button-fix.css">
+    <link rel="stylesheet" href="css/footer.css">
 
-    <!-- External Libraries -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="css/runtime-fixes.css">
+
+    <!-- Local libraries keep maps and charts available after installation. -->
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <script src="vendor/leaflet/leaflet.js"></script>
+    <script src="vendor/chart/chart.umd.min.js"></script>
 </head>
 
 <body>
@@ -72,10 +75,10 @@
 
     <!-- Top Controls -->
     <div class="top-controls">
-        <button id="lang-toggle" class="control-btn" title="Change Language">
-            <span class="lang-flag">US</span>
-            <span class="lang-text">English</span>
-        </button>
+        <label class="control-btn lang-select-wrap" title="Change Language">
+            <span class="lang-flag" id="lang-flag">🇺🇸</span>
+            <select id="lang-select" aria-label="Language"></select>
+        </label>
         <button id="theme-toggle" class="control-btn" title="Toggle Dark Mode">
             <span class="theme-icon">🌙</span>
         </button>
@@ -89,13 +92,13 @@
                     <div class="emblem">🏙️</div>
                     <div class="titles">
                         <h1 class="govt-title">MyCity Help</h1>
-                        <p class="dept-subtitle">Your Community, Your Voice</p>
-                        <h2 class="portal-title">Civic Issues Portal</h2>
+                        <p class="dept-subtitle" data-i18n="subtitle">Your Community, Your Voice</p>
+                        <h2 class="portal-title" data-i18n="portal_title">Civic Issues Portal</h2>
                     </div>
                 </div>
                 <div class="header-actions">
                     <div class="user-section" id="user-section">
-                        <button id="login-btn" class="btn btn-outline" >Login</button>
+                        <button id="login-btn" class="btn btn-outline" data-i18n="login">Login</button>
                         <div id="user-profile" class="user-profile hidden">
                             <div class="user-avatar">👤</div>
                             <div class="user-info">
@@ -182,7 +185,7 @@
             <!-- HOME SECTION -->
             <section id="home-section" class="content-section active">
                 <div class="recent-activity">
-                    <h3>Recent Reports</h3>
+                    <h3 data-i18n="recent_reports">Recent Reports</h3>
                     <div id="recent-reports-list" class="reports-list"></div>
                 </div>
             </section>
@@ -190,26 +193,26 @@
             <!-- REPORT SECTION -->
             <section id="report-section" class="content-section">
                 <div class="section-header">
-                    <h2>Report a Civic Issue</h2>
-                    <p>Use our AI-powered form with voice input support</p>
+                    <h2 data-i18n="report_title">Report a Civic Issue</h2>
+                    <p data-i18n="report_subtitle">Use our AI-powered form with voice input support</p>
                 </div>
 
                 <div class="progress-steps">
                     <div class="step active" data-step="1">
                         <div class="step-number">1</div>
-                        <div class="step-label">Category</div>
+                        <div class="step-label" data-i18n="step_category">Category</div>
                     </div>
                     <div class="step" data-step="2">
                         <div class="step-number">2</div>
-                        <div class="step-label">Details</div>
+                        <div class="step-label" data-i18n="step_details">Details</div>
                     </div>
                     <div class="step" data-step="3">
                         <div class="step-number">3</div>
-                        <div class="step-label">Location</div>
+                        <div class="step-label" data-i18n="step_location">Location</div>
                     </div>
                     <div class="step" data-step="4">
                         <div class="step-number">4</div>
-                        <div class="step-label">Evidence</div>
+                        <div class="step-label" data-i18n="step_evidence">Evidence</div>
                     </div>
                 </div>
 
@@ -340,7 +343,7 @@
                 <div class="track-form-container">
                     <form id="track-form" class="track-form">
                         <div class="form-group">
-                            <input type="text" id="tracking-id" placeholder="Enter Tracking ID (e.g., JHR-2025-001)"
+                            <input type="text" id="tracking-id" placeholder="Enter Tracking ID (e.g., KNP-2026-001)"
                                 required>
                             <button type="submit" class="btn btn-primary">Track Report</button>
                         </div>
@@ -432,8 +435,8 @@
             <!-- ADMIN SECTION -->
             <section id="admin-section" class="content-section">
                 <div class="section-header">
-                    <h2>Admin Dashboard</h2>
-                    <p>Manage civic reports and analytics</p>
+                    <h2 data-i18n="admin_title">Admin Dashboard</h2>
+                    <p data-i18n="admin_subtitle">Manage civic reports and analytics</p>
                 </div>
 
                 <div id="admin-login" class="admin-login">
@@ -459,23 +462,29 @@
                         <div class="stat-card">
                             <div class="stat-icon">📊</div>
                             <div class="stat-value" id="admin-total">0</div>
-                            <div class="stat-label">Total Reports</div>
+                            <div class="stat-label" data-i18n="total_reports">Total Reports</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon">⏳</div>
                             <div class="stat-value" id="admin-pending">0</div>
-                            <div class="stat-label">Pending</div>
+                            <div class="stat-label" data-i18n="pending">Pending</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon">🔄</div>
                             <div class="stat-value" id="admin-progress">0</div>
-                            <div class="stat-label">In Progress</div>
+                            <div class="stat-label" data-i18n="in_progress">In Progress</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon">✅</div>
                             <div class="stat-value" id="admin-resolved">0</div>
-                            <div class="stat-label">Resolved</div>
+                            <div class="stat-label" data-i18n="resolved">Resolved</div>
                         </div>
+                    </div>
+
+                    <div class="admin-export-actions" style="margin: 1rem 0; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-outline btn-sm" id="admin-export-csv" data-i18n="export_data">Export CSV</button>
+                        <button type="button" class="btn btn-outline btn-sm" id="admin-export-pdf">Export PDF</button>
+                        <button type="button" class="btn btn-outline btn-sm" id="admin-export-modal-btn">Advanced Export</button>
                     </div>
 
                     <div class="admin-charts">
@@ -533,21 +542,6 @@
         <button id="voice-fab" class="fab" title="Voice Input">
             🎤
         </button>
-    </div>
-
-    <!-- AI Chatbot Modal -->
-    <div id="ai-chatbot-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>AI Assistant</h3>
-                <button class="modal-close">&times;</button>
-            </div>
-            <div class="chatbot-messages" id="chatbot-messages"></div>
-            <div class="chatbot-input">
-                <input type="text" id="chatbot-input" placeholder="Ask me anything...">
-                <button id="chatbot-send" class="btn btn-primary">Send</button>
-            </div>
-        </div>
     </div>
 
     <!-- Footer -->
@@ -614,7 +608,28 @@
                     <input type="password" id="login-password" required>
                 </div>
                 <button type="submit" class="btn btn-primary btn-full">Login</button>
+                <button type="button" id="show-register-btn" class="btn btn-outline btn-full">Create Account</button>
                 <p class="demo-note">Demo: +91-9876543210 / demo123</p>
+            </form>
+            <form id="register-form" class="hidden">
+                <div class="form-group">
+                    <label for="register-name">Full Name</label>
+                    <input type="text" id="register-name" required minlength="2">
+                </div>
+                <div class="form-group">
+                    <label for="register-phone">Phone Number</label>
+                    <input type="tel" id="register-phone" required placeholder="+91-9876543210">
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email (Optional)</label>
+                    <input type="email" id="register-email">
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <input type="password" id="register-password" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+                <button type="button" id="show-login-btn" class="btn btn-outline btn-full">Back to Login</button>
             </form>
         </div>
     </div>
@@ -642,7 +657,6 @@
     <script src="js/export.js"></script>
     <script src="js/accessibility.js"></script>
     <script src="js/performance.js"></script>
-    <script src="js/comments.js"></script>
     <script src="js/social-share.js"></script>
     <script src="js/enhanced-export.js"></script>
     <script src="js/multi-photo-upload.js"></script>

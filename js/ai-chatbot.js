@@ -18,14 +18,11 @@ class AIChatbot {
     }
 
     getAPIKey() {
-        // In production, this would be securely stored
-        const stored = localStorage.getItem('gemini_api_key');
-        return stored || CONFIG.GEMINI_API_KEY || '';
+        return '';
     }
 
-    setAPIKey(key) {
-        localStorage.setItem('gemini_api_key', key);
-        this.apiKey = key;
+    setAPIKey() {
+        // API keys are configured on the server only (backend/.env)
     }
 
     loadHistory() {
@@ -155,6 +152,14 @@ Be friendly, helpful, and concise. Use emojis occasionally.`;
         if (toggle) {
             toggle.addEventListener('click', () => this.toggleChat());
         }
+        document.getElementById('chatbot-send')?.addEventListener('click', () => this.sendMessage());
+        const quickMessages = ['How do I report an issue?', 'Show my reports', 'What are common issues?'];
+        document.querySelectorAll('.quick-btn').forEach((button, index) => {
+            button.addEventListener('click', () => this.quickMessage(quickMessages[index]));
+        });
+        const actionButtons = document.querySelectorAll('.chatbot-actions .btn-icon');
+        actionButtons[0]?.addEventListener('click', () => this.clearHistory());
+        actionButtons[1]?.addEventListener('click', () => this.toggleChat());
 
         if (input) {
             input.addEventListener('keypress', (e) => {
@@ -220,15 +225,19 @@ Be friendly, helpful, and concise. Use emojis occasionally.`;
     }
 
     async getAIResponse(userMessage) {
-        // Try Gemini API first
-        if (this.apiKey) {
-            try {
-                const response = await this.callGeminiAPI(userMessage);
-                return response;
-            } catch (error) {
-                console.error('Gemini API error:', error);
-                // Fall back to rule-based responses
+        // Prefer backend proxy which keeps API keys secret
+        try {
+            const resp = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: userMessage })
+            });
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data && data.response) return data.response;
             }
+        } catch (err) {
+            console.warn('Backend chat proxy failed, falling back to local rules', err);
         }
 
         // Rule-based responses as fallback
@@ -236,31 +245,8 @@ Be friendly, helpful, and concise. Use emojis occasionally.`;
     }
 
     async callGeminiAPI(userMessage) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${this.apiKey}`;
-
-        const messages = [
-            { role: 'user', parts: [{ text: this.context }] },
-            ...this.conversationHistory.slice(-10), // Last 10 messages for context
-            { role: 'user', parts: [{ text: userMessage }] }
-        ];
-
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: messages.map(m => ({
-                    role: m.role === 'assistant' ? 'model' : 'user',
-                    parts: [{ text: typeof m.content === 'string' ? m.content : m.parts[0].text }]
-                }))
-            })
-        });
-
-        if (!response.ok) {
-            throw new Error(`API error: ${response.status}`);
-        }
-
-        const data = await response.json();
-        return data.candidates[0].content.parts[0].text;
+        // Direct client-side Gemini calls are disabled in favor of backend proxy
+        throw new Error('Direct Gemini calls disabled; use backend proxy at /api/chat');
     }
 
     getRuleBasedResponse(userMessage) {
@@ -448,12 +434,7 @@ Could you rephrase your question, or ask about reporting, tracking, or rewards?`
     }
 
     showAPIKeySetup() {
-        const key = prompt('Enter your Google Gemini API Key:\n\n(Get it from: https://makersuite.google.com/app/apikey)');
-        if (key) {
-            this.setAPIKey(key);
-            alert('API Key saved! AI features are now enhanced.');
-            location.reload();
-        }
+        alert('To enable advanced AI features, set GEMINI_API_KEY on the server and restart the backend.');
     }
 }
 

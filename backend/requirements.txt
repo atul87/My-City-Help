@@ -4,12 +4,18 @@ Flask-Migrate==4.0.5
 Flask-JWT-Extended==4.6.0
 Flask-CORS==4.0.0
 Flask-Marshmallow==1.2.1
+marshmallow>=3.20,<4
 marshmallow-sqlalchemy==1.0.0
 python-dotenv==1.0.0
 bcrypt==4.1.2
 Pillow
 email-validator==2.1.0
 Werkzeug==3.0.1
-SQLAlchemy==2.0.25
+SQLAlchemy>=2.0.36,<2.1
 python-dateutil==2.8.2
+pytest>=8.0,<10
+Flask-Limiter
+python-json-logger
+requests
+fpdf2>=2.7,<3
 

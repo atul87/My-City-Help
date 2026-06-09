@@ -1,151 +1,107 @@
-// Service Worker for PWA
-const CACHE_NAME = 'kanpur-civic-portal-v1';
-const ASSETS_TO_CACHE = [
+const CACHE_NAME = 'kanpur-civic-portal-v8';
+const APP_SHELL = [
     '/',
     '/index.html',
-    '/css/style.css',
-    '/js/config.js',
-    '/js/app.js',
     '/manifest.json',
-    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
-    'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js'
+    '/assets/icon-192.png',
+    '/assets/icon-512.png',
+    '/assets/icon-maskable-512.png',
+    '/vendor/leaflet/leaflet.css',
+    '/vendor/leaflet/leaflet.js',
+    '/vendor/leaflet/images/marker-icon.png',
+    '/vendor/leaflet/images/marker-icon-2x.png',
+    '/vendor/leaflet/images/marker-shadow.png',
+    '/vendor/chart/chart.umd.min.js',
+    '/css/style.css',
+    '/css/wave1-enhancements.css',
+    '/css/wave2-enhancements.css',
+    '/css/wave3-ai.css',
+    '/css/wave4-gamification.css',
+    '/css/wave5-collaboration.css',
+    '/css/responsive-fixes.css',
+    '/css/hide-nav-button.css',
+    '/css/login-button-fix.css',
+    '/css/footer.css',
+    '/css/runtime-fixes.css',
+    '/js/clear-cache.js',
+    '/js/error-handler.js',
+    '/js/security-manager.js',
+    '/js/performance-optimizer.js',
+    '/js/config.js',
+    '/js/validation.js',
+    '/js/search.js',
+    '/js/notifications.js',
+    '/js/export.js',
+    '/js/accessibility.js',
+    '/js/performance.js',
+    '/js/social-share.js',
+    '/js/enhanced-export.js',
+    '/js/multi-photo-upload.js',
+    '/js/onboarding.js',
+    '/js/gamification.js',
+    '/js/community-validation.js',
+    '/js/volunteer-system.js',
+    '/js/ai-chatbot.js',
+    '/js/ai-analytics.js',
+    '/js/app.js',
+    '/404.html',
+    '/500.html',
+    '/offline.html'
 ];
 
-// Install event - cache assets
-self.addEventListener('install', (event) => {
-    console.log('[Service Worker] Installing...');
+self.addEventListener('install', event => {
+    event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', event => {
     event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then((cache) => {
-                console.log('[Service Worker] Caching assets');
-                return cache.addAll(ASSETS_TO_CACHE);
-            })
-            .then(() => self.skipWaiting())
+        caches.keys()
+            .then(names => Promise.all(names.filter(name => name !== CACHE_NAME).map(name => caches.delete(name))))
+            .then(() => self.clients.claim())
     );
 });
 
-// Activate event - clean up old caches
-self.addEventListener('activate', (event) => {
-    console.log('[Service Worker] Activating...');
-    event.waitUntil(
-        caches.keys().then((cacheNames) => {
-            return Promise.all(
-                cacheNames.map((cacheName) => {
-                    if (cacheName !== CACHE_NAME) {
-                        console.log('[Service Worker] Deleting old cache:', cacheName);
-                        return caches.delete(cacheName);
+self.addEventListener('fetch', event => {
+    const request = event.request;
+    const url = new URL(request.url);
+    if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+
+    if (url.pathname.startsWith('/api/')) {
+        event.respondWith(
+            fetch(request)
+                .then(response => {
+                    if (response.ok) {
+                        const copy = response.clone();
+                        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
                     }
+                    return response;
                 })
-            );
-        }).then(() => self.clients.claim())
-    );
-});
+                .catch(() => caches.match(request))
+        );
+        return;
+    }
 
-// Fetch event - serve from cache, fallback to network
-self.addEventListener('fetch', (event) => {
     event.respondWith(
-        caches.match(event.request)
-            .then((response) => {
-                // Cache hit - return response
-                if (response) {
-                    return response;
-                }
-
-                // Clone the request
-                const fetchRequest = event.request.clone();
-
-                return fetch(fetchRequest).then((response) => {
-                    // Check if valid response
-                    if (!response || response.status !== 200 || response.type !== 'basic') {
-                        return response;
-                    }
-
-                    // Clone the response
-                    const responseToCache = response.clone();
-
-                    // Cache the fetched resource
-                    caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(event.request, responseToCache);
-                    });
-
-                    return response;
-                });
-            })
-            .catch(() => {
-                // Offline fallback
-                if (event.request.destination === 'document') {
-                    return caches.match('/index.html');
-                }
-            })
-    );
-});
-
-// Background sync for offline reports
-self.addEventListener('sync', (event) => {
-    if (event.tag === 'sync-reports') {
-        event.waitUntil(syncReports());
-    }
-});
-
-async function syncReports() {
-    try {
-        // Get pending reports from IndexedDB
-        const reports = await getPendingReports();
-
-        for (const report of reports) {
-            try {
-                const response = await fetch('/api/reports', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(report)
-                });
-
-                if (response.ok) {
-                    await removePendingReport(report.id);
-                }
-            } catch (error) {
-                console.error('Failed to sync report:', error);
+        caches.match(request).then(cached => cached || fetch(request).then(response => {
+            if (response.ok) {
+                const copy = response.clone();
+                caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
             }
-        }
-    } catch (error) {
-        console.error('Sync failed:', error);
-    }
-}
-
-// Push notification handler
-self.addEventListener('push', (event) => {
-    const data = event.data ? event.data.json() : {};
-    const title = data.title || 'Civic Portal Update';
-    const options = {
-        body: data.body || 'You have a new notification',
-        icon: data.icon || '/icons/icon-192.png',
-        badge: '/icons/badge-72.png',
-        vibrate: [200, 100, 200],
-        data: data.data || {},
-        actions: data.actions || []
-    };
-
-    event.waitUntil(
-        self.registration.showNotification(title, options)
+            return response;
+        })).catch(() => {
+            if (request.destination === 'document') {
+                return caches.match('/offline.html').then(offline => offline || caches.match('/index.html'));
+            }
+            return Response.error();
+        })
     );
 });
 
-// Notification click handler
-self.addEventListener('notificationclick', (event) => {
+self.addEventListener('message', event => {
+    if (event.data === 'SKIP_WAITING') self.skipWaiting();
+});
+
+self.addEventListener('notificationclick', event => {
     event.notification.close();
-
-    event.waitUntil(
-        clients.openWindow(event.notification.data.url || '/')
-    );
+    event.waitUntil(self.clients.openWindow(event.notification.data?.url || '/'));
 });
-
-// Helper functions (would connect to IndexedDB)
-async function getPendingReports() {
-    // Implement IndexedDB retrieval
-    return [];
-}
-
-async function removePendingReport(id) {
-    // Implement IndexedDB removal
-}

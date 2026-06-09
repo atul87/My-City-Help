@@ -2,7 +2,8 @@ from flask import Blueprint, jsonify
 from app import db
 from app.models import Report, User, Category
 from sqlalchemy import func
-from datetime import datetime, timedelta
+from datetime import datetime
+from dateutil.relativedelta import relativedelta
 
 analytics_bp = Blueprint('analytics', __name__)
 
@@ -21,18 +22,13 @@ def get_analytics_summary():
         }
         
         # Monthly trends (last 6 months)
-        months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-        current_month = datetime.now().month
-        
         monthly_trends = []
-        for i in range(6):
-            month_idx = (current_month - 6 + i) % 12
-            month_name = months[month_idx]
-            # Simplified count - in production, filter by actual month
-            count = Report.query.filter(
-                Report.created_at >= datetime.now() - timedelta(days=30 * (6-i))
-            ).count()
-            monthly_trends.append({'month': month_name, 'count': max(count // (i+1), 1)})
+        month_start = datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        for offset in range(5, -1, -1):
+            start = month_start - relativedelta(months=offset)
+            end = start + relativedelta(months=1)
+            count = Report.query.filter(Report.created_at >= start, Report.created_at < end).count()
+            monthly_trends.append({'month': start.strftime('%b %Y'), 'count': count})
         
         # By category
         categories = Category.query.all()
@@ -46,6 +42,7 @@ def get_analytics_summary():
         
         return jsonify({
             'total_reports': total_reports,
+            'active_citizens': db.session.query(Report.reporter_phone).distinct().count(),
             'by_status': by_status,
             'monthly_trends': monthly_trends,
             'by_category': by_category

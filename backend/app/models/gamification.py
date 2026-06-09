@@ -1,5 +1,5 @@
 from app import db
-from datetime import datetime
+from datetime import datetime, timezone
 
 class Badge(db.Model):
     __tablename__ = 'badges'
@@ -35,7 +35,7 @@ class UserBadge(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     badge_id = db.Column(db.Integer, db.ForeignKey('badges.id'), nullable=False)
-    earned_at = db.Column(db.DateTime, default=datetime.utcnow)
+    earned_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     
     # Relationships
     user = db.relationship('User', back_populates='badges')
@@ -93,7 +93,7 @@ class RewardRedemption(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     reward_id = db.Column(db.Integer, db.ForeignKey('rewards.id'), nullable=False)
-    redeemed_at = db.Column(db.DateTime, default=datetime.utcnow)
+    redeemed_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     status = db.Column(db.String(20), default='pending')  # pending, approved, delivered
     
     # Relationships
@@ -121,7 +121,7 @@ class PointsTransaction(db.Model):
     points = db.Column(db.Integer, nullable=False)
     reason = db.Column(db.String(200), nullable=False)
     report_id = db.Column(db.Integer, db.ForeignKey('reports.id'), nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     
     # Relationships
     user = db.relationship('User', back_populates='points_transactions')

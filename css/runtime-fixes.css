@@ -1,0 +1,51 @@
+.top-controls {
+    align-items: center;
+    flex-wrap: wrap;
+    max-width: min(520px, calc(100vw - 24px));
+}
+
+.lang-select-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.5rem;
+    cursor: pointer;
+}
+
+#lang-select {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    max-width: 7rem;
+}
+
+.a11y-controls {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: var(--shadow-sm);
+}
+
+.a11y-controls button {
+    min-width: 2rem;
+    min-height: 2rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.status-pending-sync {
+    background: #fff3cd;
+    color: #856404;
+}
+
+#login-form .btn-full,
+#register-form .btn-full {
+    margin-top: 0.75rem;
+}

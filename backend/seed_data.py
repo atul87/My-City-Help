@@ -1,149 +1,84 @@
-"""
-Database seeding script
-Run this to populate initial data
-"""
+"""Create the local database and idempotently seed required application data."""
+
 from app import create_app, db
-from app.models import Category, Badge, Reward, User
-from datetime import datetime
+from app.models import Badge, Category, Reward, User
+
+
+CATEGORIES = [
+    ('Pothole', 'P', '#FF5722', 'Public Works'),
+    ('Street Light', 'L', '#FFC107', 'Electrical'),
+    ('Garbage', 'G', '#4CAF50', 'Sanitation'),
+    ('Water Leakage', 'W', '#2196F3', 'Water Board'),
+    ('Illegal Dumping', 'D', '#795548', 'Environment'),
+    ('Tree/Green', 'T', '#8BC34A', 'Horticulture'),
+]
+
+BADGES = [
+    ('First Reporter', 'Submitted first report', '1', 10),
+    ('Active Reporter', 'Submitted 5 reports', '5', 50),
+    ('Voice Pioneer', 'Used voice input', 'V', 50),
+    ('AI Collaborator', 'Used AI assistance', 'A', 100),
+    ('Problem Solver', 'Helped resolve reports', 'S', 200),
+    ('Community Champion', 'Outstanding civic contribution', 'C', 500),
+]
+
+REWARDS = [
+    ('Digital Certificate', 'Official certificate of appreciation', 'C', 100, 'certificate'),
+    ('Tree Plantation', 'A tree planted in your name', 'T', 200, 'environmental'),
+    ('Civic Hero T-Shirt', 'Civic program merchandise', 'M', 300, 'merchandise'),
+    ('Property Tax Discount', 'Discount voucher subject to approval', 'D', 500, 'voucher'),
+]
+
 
 def seed_database():
     app = create_app()
-    
     with app.app_context():
-        print("🌱 Seeding database...")
-        
-        # Clear existing data (optional)
-        # db.drop_all()
-        # db.create_all()
-        
-        # Seed Categories
-        if Category.query.count() == 0:
-            categories = [
-                Category(
-                    name_en='Pothole', name_hi='गड्ढा',
-                    icon='🕳️', color='#FF5722',
-                    department_en='Public Works', department_hi='लोक निर्माण'
-                ),
-                Category(
-                    name_en='Street Light', name_hi='स्ट्रीट लाइट',
-                    icon='💡', color='#FFC107',
-                    department_en='Electrical', department_hi='विद्युत'
-                ),
-                Category(
-                    name_en='Garbage', name_hi='कचरा',
-                    icon='🗑️', color='#4CAF50',
-                    department_en='Sanitation', department_hi='स्वच्छता'
-                ),
-                Category(
-                    name_en='Water Leakage', name_hi='पानी का रिसाव',
-                    icon='💧', color='#2196F3',
-                    department_en='Water Board', department_hi='जल बोर्ड'
-                ),
-                Category(
-                    name_en='Illegal Dumping', name_hi='अवैध कचरा',
-                    icon='🚮', color='#795548',
-                    department_en='Environment', department_hi='पर्यावरण'
-                ),
-                Category(
-                    name_en='Tree/Green', name_hi='पेड़/हरियाली',
-                    icon='🌳', color='#8BC34A',
-                    department_en='Horticulture', department_hi='बागवानी'
-                )
-            ]
-            db.session.add_all(categories)
-            print(f"✅ Seeded {len(categories)} categories")
-        
-        # Seed Badges
-        if Badge.query.count() == 0:
-            badges = [
-                Badge(
-                    name_en='First Reporter', name_hi='पहला रिपोर्टर',
-                    description_en='Submitted first report', description_hi='पहली रिपोर्ट जमा की',
-                    icon='🌟', points_required=10
-                ),
-                Badge(
-                    name_en='Voice Pioneer', name_hi='वॉइस अग्रदूत',
-                    description_en='Used voice input', description_hi='वॉइस इनपुट का उपयोग किया',
-                    icon='🎤', points_required=50
-                ),
-                Badge(
-                    name_en='AI Collaborator', name_hi='एआई सहयोगी',
-                    description_en='Used AI assistance', description_hi='एआई सहायता का उपयोग किया',
-                    icon='🤖', points_required=100
-                ),
-                Badge(
-                    name_en='Problem Solver', name_hi='समस्या समाधानकर्ता',
-                    description_en='10 reports resolved', description_hi='10 रिपोर्ट हल की',
-                    icon='✅', points_required=200
-                ),
-                Badge(
-                    name_en='Community Champion', name_hi='समुदाय चैंपियन',
-                    description_en='50 reports resolved', description_hi='50 रिपोर्ट हल की',
-                    icon='🏆', points_required=500
-                )
-            ]
-            db.session.add_all(badges)
-            print(f"✅ Seeded {len(badges)} badges")
-        
-        # Seed Rewards
-        if Reward.query.count() == 0:
-            rewards = [
-                Reward(
-                    title_en='Digital Certificate', title_hi='डिजिटल प्रमाणपत्र',
-                    description_en='Official certificate of appreciation', description_hi='आधिकारिक प्रशंसा पत्र',
-                    icon='📜', points_cost=100, reward_type='certificate'
-                ),
-                Reward(
-                    title_en='Civic Hero T-Shirt', title_hi='सिविक हीरो टी-शर्ट',
-                    description_en='Premium branded t-shirt', description_hi='प्रीमियम ब्रांडेड टी-शर्ट',
-                    icon='👕', points_cost=300, reward_type='merchandise'
-                ),
-                Reward(
-                    title_en='Tree Plantation', title_hi='वृक्षारोपण',
-                    description_en='A tree planted in your name', description_hi='आपके नाम पर एक पेड़',
-                    icon='🌳', points_cost=200, reward_type='environmental'
-                ),
-                Reward(
-                    title_en='Property Tax Discount', title_hi='संपत्ति कर छूट',
-                    description_en='5% discount voucher', description_hi='5% छूट वाउचर',
-                    icon='💰', points_cost=500, reward_type='voucher'
-                )
-            ]
-            db.session.add_all(rewards)
-            print(f"✅ Seeded {len(rewards)} rewards")
-        
-        # Create demo users
-        if User.query.count() == 0:
-            # Regular user
-            demo_user = User(
-                name='Demo User',
-                phone='+91-9876543210',
-                email='demo@example.com',
-                role='user',
-                points=150,
-                level='Active Citizen'
+        db.create_all()
+
+        for name, icon, color, department in CATEGORIES:
+            if not Category.query.filter_by(name_en=name).first():
+                db.session.add(Category(
+                    name_en=name, name_hi=name, icon=icon, color=color,
+                    department_en=department, department_hi=department
+                ))
+
+        for name, description, icon, points in BADGES:
+            if not Badge.query.filter_by(name_en=name).first():
+                db.session.add(Badge(
+                    name_en=name, name_hi=name,
+                    description_en=description, description_hi=description,
+                    icon=icon, points_required=points
+                ))
+
+        for title, description, icon, points, reward_type in REWARDS:
+            if not Reward.query.filter_by(title_en=title).first():
+                db.session.add(Reward(
+                    title_en=title, title_hi=title,
+                    description_en=description, description_hi=description,
+                    icon=icon, points_cost=points, reward_type=reward_type
+                ))
+
+        if not User.query.filter_by(phone='+91-9876543210').first():
+            user = User(
+                name='Demo User', phone='+91-9876543210', email='demo@example.com',
+                role='user', points=150, level='Active Citizen'
             )
-            demo_user.set_password('demo123')
-            db.session.add(demo_user)
-            
-            # Admin user
-            admin_user = User(
-                name='Admin User',
-                phone='admin',
-                email='admin@kanpur.gov.in',
-                role='admin',
-                points=0,
-                level='Admin'
+            user.set_password('demo123')
+            db.session.add(user)
+
+        if not User.query.filter_by(phone='admin').first():
+            admin = User(
+                name='Admin User', phone='admin', email='admin@kanpur.gov.in',
+                role='admin', points=0, level='Admin'
             )
-            admin_user.set_password('admin123')
-            db.session.add(admin_user)
-            
-            print("✅ Seeded 2 demo users")
-            print("   👤 User: +91-9876543210 / demo123")
-            print("   👤 Admin: admin / admin123")
-        
+            admin.set_password('admin123')
+            db.session.add(admin)
+
         db.session.commit()
-        print("\n🎉 Database seeding completed!")
+        print('Database ready.')
+        print('Demo user: +91-9876543210 / demo123')
+        print('Admin user: admin / admin123')
+
 
 if __name__ == '__main__':
     seed_database()

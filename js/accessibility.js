@@ -30,6 +30,10 @@ class AccessibilityManager {
             <button onclick="a11yManager.toggleContrast()" title="Toggle high contrast">◐</button>
         `;
         document.querySelector('.top-controls')?.appendChild(controls);
+        controls.querySelector('[title="Decrease font size"]')?.addEventListener('click', () => this.changeFontSize('small'));
+        controls.querySelector('[title="Normal font size"]')?.addEventListener('click', () => this.changeFontSize('medium'));
+        controls.querySelector('[title="Increase font size"]')?.addEventListener('click', () => this.changeFontSize('large'));
+        controls.querySelector('[title="Toggle high contrast"]')?.addEventListener('click', () => this.toggleContrast());
     }
 
     changeFontSize(size) {

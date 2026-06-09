@@ -175,4 +175,5 @@ class NotificationManager {
 let notificationManager;
 document.addEventListener('DOMContentLoaded', () => {
     notificationManager = new NotificationManager();
+    window.notificationManager = notificationManager;
 });
